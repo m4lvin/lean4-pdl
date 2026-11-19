@@ -509,8 +509,10 @@ theorem Sequent.without_loaded_in_side_isFree (LRO : Sequent) ξ side :
     (~''(.loaded ξ)).in_side side LRO → (LRO.without (~''(.loaded ξ))).isFree := by
   rcases LRO with ⟨L, R, _|(OL|OR)⟩ <;> cases side
   all_goals
+    -- FIXME when simp? works nicer in all_goals
     simp [Sequent.without, isFree, isLoaded, AnyNegFormula.in_side]
-    try aesop
+  · aesop
+  · aesop
 
 /-! ## Whatever formulas
 

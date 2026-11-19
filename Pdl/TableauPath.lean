@@ -1501,13 +1501,14 @@ theorem Finite.wellfounded_of_irrefl_TC {α : Type} [Finite α] (r : α → α �
 lemma nodeAt_mem_History_of_edge : p ⋖_ q → nodeAt p ∈ (tabAt q).1 := by
   rintro ( ⟨Hist, XX, nrep, nbas, lt, next, Y, Y_in, tab_def, q_def⟩
          | ⟨Hist, XX, nrep, bas, Y, r, next, tab_def, q_def⟩ )
-  <;> induction p <;> (simp at tab_def; try aesop)
+  <;> induction p <;>
+    (simp only [tabAt_nil, tabAt_loc, tabAt_pdl, Sigma.mk.injEq] at tab_def; aesop)
 
 lemma mem_History_of_edge : p ⋖_ q → x ∈ (tabAt p).1 → x ∈ (tabAt q).1 := by
   intro hedge hmemp
   rcases hedge with ( ⟨Hist, XX, nrep, nbas, lt, next, Y, Y_in, tab_def, q_def⟩
                     | ⟨Hist, XX, nrep, bas, Y, r, next, tab_def, q_def⟩ )
-  <;> induction p <;> (simp at tab_def; try aesop)
+  <;> induction p <;> (simp at tab_def; aesop)
 
 lemma mem_History_append : X ∈ (tabAt p).1 → X ∈ (tabAt (p.append q)).1 := by
   intro h

@@ -548,7 +548,7 @@ theorem localRuleDecreasesLengthSide (rule : LocalRule (Lcond, Rcond) ress) :
                 | ( simp [case_phi]
                     rw [Nat.add_comm 1 (lengthOfFormula φ), Nat.add_assoc]
                     aesop)))
-      | all_goals aesop)
+      | aesop)
 
 
 -- These are used by aesop in `localRuleNoOverlap`.

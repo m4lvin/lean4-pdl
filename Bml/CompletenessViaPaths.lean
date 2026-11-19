@@ -415,16 +415,16 @@ theorem pathConsistent (path : Path TN) :
             apply Or.inl
             clear npp_in IH1 IH2 tail LR'_cons LR_cons
             cases_type* LocalRule OneSidedLocalRule
-            all_goals try simp_all only [TNode_mk_eq]
-            all_goals try simp_all
+            all_goals simp_all only [TNode_mk_eq]
+            all_goals simp_all
             all_goals aesop
           · apply LR_in_PathLR
             simp
             apply Or.inr
             clear npp_in IH1 IH2 tail LR'_cons LR_cons
             cases_type* LocalRule OneSidedLocalRule
-            all_goals try simp_all only [TNode_mk_eq]
-            all_goals try simp_all
+            all_goals simp_all only [TNode_mk_eq]
+            all_goals simp_all
             all_goals aesop
           · assumption
         · rcases npp_in with (npp_in | npp_in) | npp_in
@@ -433,16 +433,16 @@ theorem pathConsistent (path : Path TN) :
             apply Or.inl
             clear pp_in IH1 IH2 tail LR'_cons LR_cons
             cases_type* LocalRule OneSidedLocalRule
-            all_goals try simp_all only [TNode_mk_eq]
-            all_goals try simp_all
+            all_goals simp_all only [TNode_mk_eq]
+            all_goals simp_all
             all_goals aesop
           · apply LR_in_PathLR
             simp
             apply Or.inr
             clear pp_in IH1 IH2 tail LR'_cons LR_cons
             cases_type* LocalRule OneSidedLocalRule
-            all_goals try simp_all only [TNode_mk_eq]
-            all_goals try simp_all
+            all_goals simp_all only [TNode_mk_eq]
+            all_goals simp_all
             all_goals aesop
           · assumption
       simp_all
@@ -587,8 +587,12 @@ theorem modelExistence : Consistent (L,R) →
               simp (config := {zetaDelta := true}) only
               unfold diamondProjectTNode
               aesop
-            use ⟨toWorld u', ?_⟩
-            constructor
+            refine ⟨⟨toWorld u', ?_⟩, ?_, ?_⟩
+            · have h := M₀.inductiveL w' w'_in v'_def
+              specialize h f nboxf_in
+              use u'
+              simp_all only [union_singleton_is_insert, and_true]
+              exact h
             · calc
                 projection (toWorld w') = projection (pathToFinset (aPathOf w')) := by aesop
                 _ ⊆ projection (toFinset (endNodeOf (aPathOf w'))) := pathProjection (aPathOf w')
@@ -601,11 +605,6 @@ theorem modelExistence : Consistent (L,R) →
                 split
                 all_goals simp_all
               apply (LR_in_PathLR _) nf_in
-            · have h := M₀.inductiveL w' w'_in v'_def
-              specialize h f nboxf_in
-              use u'
-              simp_all only [union_singleton_is_insert, and_true]
-              exact h
           case inr nboxf_in =>
             let u := diamondProjectTNode (Sum.inr f) ⟨vL, vR⟩
             let u' : ConsTNode := ⟨u, (by apply consThenProjectRCons nboxf_in v_simp v_cons)⟩
@@ -614,8 +613,12 @@ theorem modelExistence : Consistent (L,R) →
               unfold diamondProjectTNode
               aesop
             have u_sub: u.1 ∪ u.2 ⊆ toWorld u' := by apply LR_in_PathLR
-            use ⟨toWorld u', ?_⟩
-            constructor
+            refine ⟨⟨toWorld u', ?_⟩, ?_, ?_⟩
+            · have h := M₀.inductiveR w' w'_in v'_def
+              specialize h f nboxf_in
+              use u'
+              simp_all only [union_singleton_is_insert, and_true]
+              exact h
             · calc
                 projection (toWorld w') = projection (pathToFinset (aPathOf w')) := by aesop
                 _ ⊆ projection (toFinset (endNodeOf (aPathOf w'))) := pathProjection (aPathOf w')
@@ -628,11 +631,6 @@ theorem modelExistence : Consistent (L,R) →
                 split
                 all_goals simp_all
               apply u_sub nf_in
-            · have h := M₀.inductiveR w' w'_in v'_def
-              specialize h f nboxf_in
-              use u'
-              simp_all only [union_singleton_is_insert, and_true]
-              exact h
   · use ⟨(L,R), LR_cons⟩
     unfold toWorld
     simp [pathLR]

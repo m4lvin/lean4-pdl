@@ -115,8 +115,7 @@ theorem vocPreservedSub {X : Finset Formula} (ψ ϕ) :
     ψ ∈ X → voc ϕ ⊆ voc ψ → voc (X \ {ψ} ∪ {ϕ}) ⊆ voc X :=
   by
   intro psi_in_X sub_voc
-  simp [voc] at *
-  intro a a_in; norm_num at *
-  cases a_in
-  · use ψ; rw [Finset.subset_iff] at sub_voc ; tauto
-  · aesop
+  simp only [voc, vocabOfSetFormula, sdiff_singleton_is_erase, union_singleton_is_insert,
+    Finset.biUnion_insert, sup_le_iff, Finset.biUnion_subset_iff_forall_subset, Finset.mem_erase,
+    ne_eq, and_imp] at *
+  grind

@@ -53,17 +53,17 @@ example : provable (~(p ⋀ (~p))) :=
     apply LocalTableau.byLocalRule
       { lr := (LocalRule.oneSidedL (OneSidedLocalRule.neg (p ⋀ (~p))) rfl)
         L := _, R := _, O := none, ress := _, preconditionProof := _ } rfl ?_
-    all_goals (try simp)
+    all_goals simp
     intro c c_in; simp at c_in; subst c_in
     apply LocalTableau.byLocalRule
       { lr := LocalRule.oneSidedL (OneSidedLocalRule.con p (~p)) rfl
         L := _, R := _, O := _, ress := _, preconditionProof := _ }
-    all_goals (try simp; try rfl)
+    all_goals (simp; try rfl)
     intro c c_in; simp at c_in; subst c_in -- unique child node
     apply LocalTableau.byLocalRule
       { lr := LocalRule.oneSidedL (OneSidedLocalRule.not p) rfl
         L := _, R := _, O := _, ress := _, preconditionProof := _ }
-    all_goals (try simp; try rfl)
+    all_goals (simp; try rfl)
     intro c c_in; simp at c_in
   case next =>
     intro Y Y_in
@@ -82,7 +82,7 @@ example : Tableau [] (({(·p : Formula), ~(·p : Formula)} : Finset Formula), �
     apply LocalTableau.byLocalRule
       { lr := LocalRule.oneSidedL (OneSidedLocalRule.not (·p)) rfl
         L := _, R := _, O := _, ress := _, preconditionProof := _ }
-    all_goals (try simp; try rfl)
+    all_goals (simp; try rfl)
     intro c c_in; simp at c_in
   case next =>
     intro Y Y_in
@@ -123,12 +123,12 @@ def subTabForEx2 :
     apply LocalTableau.byLocalRule
       { lr := LocalRule.oneSidedL (OneSidedLocalRule.con p q) rfl
         L := _, R := _, O := _, ress := _, preconditionProof := _ }
-    all_goals (try simp; try rfl)
+    all_goals (simp; try rfl)
     · intro c c_in; simp at c_in; subst c_in -- unique child node
       apply LocalTableau.byLocalRule
         { lr := LocalRule.oneSidedL (OneSidedLocalRule.not p) rfl
           L := _, R := _, O := _, ress := _, preconditionProof := _ }
-      all_goals (try simp; try rfl)
+      all_goals (simp; try rfl)
       · intro c c_in; simp at c_in
       · decide -- This works because p and q are concrete values, not variables :-)
   case next =>
@@ -144,7 +144,7 @@ def ltForEx2 : LocalTableau (({r ⋀ (~(⌈a⌉p)), r ↣ ⌈a⌉(p ⋀ q)} : Fi
   apply LocalTableau.byLocalRule
     { lr := LocalRule.oneSidedL (OneSidedLocalRule.con r (~(⌈a⌉p))) rfl
       L := _, R := _, O := _, ress := _, preconditionProof := _ }
-  all_goals (try simp; try rfl)
+  all_goals (simp; try rfl)
   intro c c_in
   simp at c_in
   apply LocalTableau.byLocalRule
@@ -236,7 +236,7 @@ def ltEx419 : LocalTableau (({⌈∗a⌉q, ~ ⌈a⌉⌈∗(a ⋓ (?' p))⌉q} : 
   apply LocalTableau.byLocalRule
     { lr := LocalRule.oneSidedL (OneSidedLocalRule.box (∗a) q (by decide)) rfl
       L := _, R := _, O := _, ress := _, preconditionProof := _ }
-  all_goals (try simp; try rfl)
+  all_goals (simp; try rfl)
   intro Y Y_in
   apply LocalTableau.sim
   simp [unfoldBox, allTP, testsOfProgram, Bset, F, P, a] at Y_in
@@ -251,7 +251,7 @@ def ltEx419b : LocalTableau (({⌈∗a⌉q} : Finset Formula), ∅,
   apply LocalTableau.byLocalRule
     { lr := LocalRule.oneSidedL (OneSidedLocalRule.box (∗a) q (by decide)) rfl
       L := _, R := _, O := _, ress := _, preconditionProof := _ }
-  all_goals (try simp; try rfl)
+  all_goals (simp; try rfl)
   intro Y Y_in
   simp [unfoldBox, allTP, testsOfProgram, Bset, F, P, a] at Y_in
   -- (◇)

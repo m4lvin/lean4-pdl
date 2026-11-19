@@ -15,8 +15,7 @@ def combinedModel {β : Type} (collection : β → Σ W : Type, KripkeModel W ×
     (newVal : Char → Prop) :
     KripkeModel (Sum Unit (Σ k : β, (collection k).fst)) × Sum Unit (Σ k : β, (collection k).fst) :=
   by
-  constructor
-  constructor
+  refine ⟨⟨?_, ?_⟩, ?_⟩
   · -- making the valuation function:
     intro world
     cases world

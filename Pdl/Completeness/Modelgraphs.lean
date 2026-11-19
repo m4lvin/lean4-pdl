@@ -305,8 +305,7 @@ theorem loadedTruthLemmaProg {Worlds} (MG : ModelGraph Worlds) α :
           exact relSteps
       case inr δ_notEmpty =>
         have : (δ ++ [∗β]) ∈ P (∗β) ℓ := by
-          simp [P]
-          all_goals simp_all
+          simp_all [P]
         have δβSφ_in_X : (⌈⌈δ⌉⌉⌈∗β⌉φ) ∈ X.1 := by
           have := mysat.2 _ this
           simp_all [boxes_append]
@@ -321,7 +320,8 @@ theorem loadedTruthLemmaProg {Worlds} (MG : ModelGraph Worlds) α :
               cases em β.isAtomic <;> cases em β.isStar
               all_goals
                 simp_all [P]
-                try linarith
+              all_goals
+                linarith
             exact loadedTruthLemmaProg MG d X' φ' dφ_in_X' Y' X'_d_Y'
           have := relateSeq_toChain' X_δ_Z δ_notEmpty
           rcases this with ⟨l, length_def, lchain⟩

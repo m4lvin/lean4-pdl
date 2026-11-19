@@ -38,14 +38,14 @@ theorem IsBisim.relate (hZ : IsBisim M M2 Z vo) :
   | ·c, hv, x, y, x', hxy, h => hZ.zig x y hxy c (by simp_all [Vocab.atomProgs]) x' h
   | α ;' β, hv, x, y, x', hxy, h => by
       obtain ⟨z, h1, h2⟩ := h
-      obtain ⟨z', h1', hzz'⟩ := hZ.relate α (by simp_all; grind) x y z (by grind [Program.voc]) h1
-      obtain ⟨y', h2', hy'⟩ := hZ.relate β (by simp_all; grind) z z' x' (by grind [Program.voc]) h2
+      obtain ⟨z', h1', hzz'⟩ := hZ.relate α (by simp_all) x y z (by grind [Program.voc]) h1
+      obtain ⟨y', h2', hy'⟩ := hZ.relate β (by simp_all) z z' x' (by grind [Program.voc]) h2
       exact ⟨y', ⟨z', h1', h2'⟩, hy'⟩
   | α ⋓ β, hv, x, y, x', hxy, h => by
       rcases h with hα | hβ
-      · obtain ⟨y', h', hy'⟩ := hZ.relate α (by simp_all; grind) x y x' (by grind [Program.voc]) hα
+      · obtain ⟨y', h', hy'⟩ := hZ.relate α (by simp_all) x y x' (by grind [Program.voc]) hα
         exact ⟨y', Or.inl h', hy'⟩
-      · obtain ⟨y', h', hy'⟩ := hZ.relate β (by simp_all; grind) x y x' (by grind [Program.voc]) hβ
+      · obtain ⟨y', h', hy'⟩ := hZ.relate β (by simp_all) x y x' (by grind [Program.voc]) hβ
         exact ⟨y', Or.inr h', hy'⟩
   | ∗α, hv, x, y, x', hxy, h => by
       simp only [_root_.relate] at h ⊢
@@ -82,11 +82,11 @@ theorem IsBisim.evaluate (hZ : IsBisim M M2 Z vo) :
       · intro h y' hyy'
         -- In order to apply IsBisim.relate to hZ.symm we avoid `variable {W W2} M M2` etc. above.
         obtain ⟨x', hxx', hx'y'⟩ :=
-          hZ.symm.relate α (by simp_all; grind) y x y' hxy hyy'
+          hZ.symm.relate α (by simp_all) y x y' hxy hyy'
         exact (hZ.evaluate φ hvφ x' y' hx'y').mp (h x' hxx')
       · intro h x' hxx'
         obtain ⟨y', hyy', hx'y'⟩ :=
-          hZ.relate α (by simp_all; grind) x y x' (by simp_all) hxx'
+          hZ.relate α (by simp_all) x y x' (by simp_all) hxx'
         exact (hZ.evaluate φ hvφ x' y' hx'y').mpr (h y' hyy')
 
 end -- mutual

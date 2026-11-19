@@ -364,10 +364,9 @@ def Match.isOpenLeaf {H X} {bt : BuildTree H X} {m : Match bt} : Prop :=
 instance instDecidableIsOpenLeaf {m : Match bt} : Decidable m.isOpenLeaf := by
   unfold Match.isOpenLeaf
   rcases m.btAt with ⟨_, _, bt⟩
-  cases bt <;>
-  all_goals
-    try exact instDecidableTrue
-    try exact instDecidableFalse
+  cases bt
+  case openLeaf => exact instDecidableTrue
+  all_goals exact instDecidableFalse
 
 def Match.isFreeRepeat {H X} {bt : BuildTree H X} (m : Match bt) : Prop :=
   match (btAt m) with | ⟨_, _, .freeRepeat _⟩ => True | _ => False
@@ -377,9 +376,8 @@ instance instMatchDecidableIsFreeRepeat {H X} {bt : BuildTree H X} {m : Match bt
   unfold Match.isFreeRepeat
   rcases m.btAt with ⟨_, _, bt⟩
   cases bt <;> simp_all
-  all_goals
-    try exact instDecidableTrue
-    try exact instDecidableFalse
+  case freeRepeat => exact instDecidableTrue
+  all_goals exact instDecidableFalse
 
 lemma Match.isFreeRepeat_iff {H X} {bt : BuildTree H X} {m : Match bt} :
     m.isFreeRepeat ↔ (btAt m).2.2.isFreeRepeat := by

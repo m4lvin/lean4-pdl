@@ -27,7 +27,6 @@ lemma Program.voc_steps : ∀ as : List Program, (Program.steps as).voc = as.pvo
   | a :: as => by
       simp only [Program.steps, Program.voc, Program.voc_steps as, List.pvoc, List.map_cons,
         Vocab.fromList, List.toFinset_cons, Finset.sup_insert, id_eq]
-      rfl
 
 /-! ## The vocabulary of a Q-formula
 

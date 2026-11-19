@@ -31,7 +31,7 @@ theorem pdlRuleSat (r : PdlRule X Y) (satX : satisfiable X) : satisfiable Y := b
     simp [vDash.SemImplies]
     intro φ φ_in
     simp [Sequent.toFinset] at φ_in
-    rcases φ_in with φ_def | ⟨φ_neq, bla⟩ | bla <;>
+    rcases φ_in with φ_def | ⟨φ_neq, bla⟩ | bla
     all_goals
       apply w_; simp [Sequent.toFinset]; grind
   case loadR =>
@@ -278,7 +278,7 @@ lemma not_edge_and_heart {b : PathIn tab} : ¬ (a ⋖_ b ∧ b ♥ a) := by
         rw [X_def] at con
         cases ξ
         case normal φ =>
-          simp at tabAt_b_def
+          simp only [Finset.singleton_union] at tabAt_b_def
           have help : (tabAt b).snd.fst
               = (insert (~φ) (Finset.projection n LX'), Finset.projection n RX', none) := by
             rw [tabAt_b_def]
@@ -286,20 +286,20 @@ lemma not_edge_and_heart {b : PathIn tab} : ¬ (a ⋖_ b ∧ b ♥ a) := by
           have := congrArg (fun X : Sequent => X.2.2) con
           simp at this
         case loaded φ =>
-          simp at tabAt_b_def
+          simp only [Finset.singleton_union] at tabAt_b_def
           have help : (tabAt b).snd.fst = ( Finset.projection n LX'
                                           , Finset.projection n RX'
                                           , some (Sum.inl (~'φ))) := by rw [tabAt_b_def]
           rw [help] at con
           have := congrArg (fun X : Sequent => X.2.2) con
-          simp at this
-          try cases this
+          simp only [Option.some.injEq, Sum.inl.injEq, NegLoadFormula.neg.injEq] at this
+          cases this
       case modR LX' RX' n ξ X_def Y_def =>  -- same as modL
         subst Y_def
         rw [X_def] at con
         cases ξ
         case normal φ =>
-          simp at tabAt_b_def
+          simp only [Finset.singleton_union] at tabAt_b_def
           have help : (tabAt b).snd.fst = ( Finset.projection n LX'
                                           , insert (~φ) (Finset.projection n RX')
                                           , none) := by rw [tabAt_b_def]
@@ -307,14 +307,14 @@ lemma not_edge_and_heart {b : PathIn tab} : ¬ (a ⋖_ b ∧ b ♥ a) := by
           have := congrArg (fun X : Sequent => X.2.2) con
           simp at this
         case loaded φ =>
-          simp at tabAt_b_def
+          simp only [Finset.singleton_union] at tabAt_b_def
           have help : (tabAt b).snd.fst = ( Finset.projection n LX'
                                           , Finset.projection n RX'
                                           , some (Sum.inr (~'φ))) := by rw [tabAt_b_def]
           rw [help] at con
           have := congrArg (fun X : Sequent => X.2.2) con
-          simp at this
-          try cases this
+          simp only [Option.some.injEq, Sum.inr.injEq, NegLoadFormula.neg.injEq] at this
+          cases this
   exact node_ne node_eq
 
 def cEdge {X} {ctX : Tableau .nil X} (s t : PathIn ctX) : Prop :=
@@ -1091,6 +1091,7 @@ lemma firstBox_isAtomic_of_basic (Y_bas : Y.basic)
       simp [AnyFormula.loadBoxes_unload_eq_boxes])
     cases β <;> simp_all [Program.isAtomic]
 
+set_option linter.unusedTactic false in
 /-- Key helper lemma to show the soundness of loading and repeats.
 Intutively, it says that a tableau starting with a loaded diamond can immitate all
 possible ways in which a Kripke model can satisfy that diamond.
