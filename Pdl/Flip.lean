@@ -277,7 +277,7 @@ lemma Sequent.flip_eq_flip_iff {X Y : Sequent} : X.flip = Y.flip ↔ X = Y := by
 def LoadedPathRepeat.flip {Hist X} : LoadedPathRepeat Hist X →
     LoadedPathRepeat (List.map Sequent.flip Hist) X.flip
 | ⟨k, hk⟩ => by
-  refine ⟨⟨k.1, ?_⟩, ?_⟩
+  refine ⟨⟨k.val, ?_⟩, ?_⟩
   · simp_all [List.length_map]
   · rcases hk with ⟨same, path_loaded⟩
     constructor
@@ -775,7 +775,7 @@ with a repeat at the same position in the history. -/
 lemma tabAt_flip_lrep {Hist X} {tab : Tableau Hist X} (p : PathIn tab) lpr
     (h : (tabAt p).2.2 = .lrep lpr) :
     ∃ lpr' : LoadedPathRepeat (tabAt p.flip).1 (tabAt p.flip).2.1,
-      (tabAt p.flip).2.2 = .lrep lpr' ∧ (lpr'.1 : ℕ) = (lpr.1 : ℕ) := by
+      (tabAt p.flip).2.2 = .lrep lpr' ∧ (lpr'.val : ℕ) = (lpr.val : ℕ) := by
   rw [tabAt_flip p, h]
   refine ⟨lpr.flip, by simp [Tableau.flip], ?_⟩
   rcases lpr with ⟨k, hk⟩

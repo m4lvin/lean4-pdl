@@ -23,7 +23,7 @@ but using membership to interpret the test operator. -/
 def Q {W : Finset (Finset Formula)} (R : Nat → W → W → Prop)
   : Program → W → W → Prop
 | ·c     => R c
-| ?'τ    => fun v w => v = w ∧ τ ∈ v.1
+| ?'τ    => fun v w => v = w ∧ τ ∈ v.val
 | α ⋓ β  => fun v w => Q R α v w ∨ Q R β v w
 | α ;' β => Relation.Comp (Q R α) (Q R β)
 | ∗ α    => Relation.ReflTransGen (Q R α)
@@ -60,9 +60,9 @@ theorem loadClaimHelper {Worlds : Finset (Finset Formula)}
     {l : List { x // x ∈ Worlds }}
     (length_def : l.length + 1 = δ.length)
     (δφ_in_X : (⌈⌈δ⌉⌉φ) ∈ X.val)
-    (lchain : List.IsChain (pairRel MG.1) (List.zip ((?'⊤) :: δ) (X :: l ++ [Y])))
+    (lchain : List.IsChain (pairRel MG.val) (List.zip ((?'⊤) :: δ) (X :: l ++ [Y])))
     (IHδ : ∀ d ∈ δ, ∀ (X' Y' : { x // x ∈ Worlds }) φ',
-            (⌈d⌉φ') ∈ X'.1 → relate (MG.1) d X' Y' → φ' ∈ Y'.1)
+            (⌈d⌉φ') ∈ X'.val → relate (MG.val) d X' Y' → φ' ∈ Y'.val)
     (i : Fin (List.length (X :: l ++ [Y])))
     :
     (⌈⌈δ.drop i⌉⌉φ) ∈ ((X :: l ++ [Y]).get i).val := by
@@ -251,22 +251,22 @@ theorem loadedTruthLemmaProg {Worlds} (MG : ModelGraph Worlds) α :
         aesop
       rw [this] at X_def
       subst X_def Y_def
-      have := ((MG.2.1 (YS.last)).1 φ φ (∗β)).right.right.right.left boxP_in_X
+      have := ((MG.property.1 (YS.last)).1 φ φ (∗β)).right.right.right.left boxP_in_X
       rcases this with ⟨ℓ, mysat⟩
       simp_all [Bset, F, P]
     case succ m innerIH => -- Z U X_β_Z Z_βS_U IH_φ_in_Z =>
       rcases claim with ⟨YS, X_def, Y_def, relSteps⟩
       let Z := YS.get 1
-      have X_β_Z : relate MG.1 β X Z := by
+      have X_β_Z : relate MG.val β X Z := by
         specialize relSteps 0
         unfold Z
         convert relSteps <;> aesop
-      have := ((MG.2.1 X).1 φ φ (∗β)).right.right.right.left boxP_in_X
+      have := ((MG.property.1 X).1 φ φ (∗β)).right.right.right.left boxP_in_X
       rcases this with ⟨ℓ, mysat⟩
       simp [Bset] at mysat
       have TP_eq : TP (∗β) = TP β := by simp [TP,testsOfProgram]
       -- Now we use the outer IH for C2 on all formulas in F(β,ℓ):
-      have X_ConF : evaluate MG.1 X (con <| F β ℓ) := by
+      have X_ConF : evaluate MG.val X (con <| F β ℓ) := by
         rw [conEval]
         intro ψ ψ_in
         -- termination here will need F_goes_down when moving this into the above?
@@ -306,10 +306,10 @@ theorem loadedTruthLemmaProg {Worlds} (MG : ModelGraph Worlds) α :
       case inr δ_notEmpty =>
         have : (δ ++ [∗β]) ∈ P (∗β) ℓ := by
           simp_all [P]
-        have δβSφ_in_X : (⌈⌈δ⌉⌉⌈∗β⌉φ) ∈ X.1 := by
+        have δβSφ_in_X : (⌈⌈δ⌉⌉⌈∗β⌉φ) ∈ X.val := by
           have := mysat.2 _ this
           simp_all [boxes_append]
-        have : (⌈∗β⌉φ) ∈ Z.1 := by
+        have : (⌈∗β⌉φ) ∈ Z.val := by
           clear innerIH
           -- Now we apply IH of C4 loadedTruthLemmaProg to all elements in δ
           have IHδ : ∀ d ∈ δ, ∀ (X' Y' : Worlds),

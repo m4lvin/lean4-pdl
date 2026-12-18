@@ -23,7 +23,7 @@ lemma Sequent.mem_toFinset_of_mem_right {L R : Finset Formula} {O : Olf} {f : Fo
 in the unfolded form of `endNodesOf` for `LocalTableau.byLocalRule`. -/
 lemma mem_sup_endNodesOf {C : Finset Sequent} (next : (Y : Sequent) → Y ∈ C → LocalTableau Y)
     {Z} (Z_in : Z ∈ C) {Y} (h : Y ∈ endNodesOf (next Z Z_in)) :
-    Y ∈ (C.attach.image (fun x => endNodesOf (next x.1 x.2))).sup id := by
+    Y ∈ (C.attach.image (fun x => endNodesOf (next x.val x.property))).sup id := by
   simp only [Finset.sup_image, Function.id_comp, Finset.mem_sup, Finset.mem_attach, true_and,
     Subtype.exists]
   exact ⟨Z, Z_in, h⟩
@@ -194,7 +194,7 @@ theorem localLoadedDiamondList (αs : List Program) {X : Sequent}
       case oneSidedL YS orule YS_def =>
         simp_all [applyLocalRule] -- uses locRulTru
         rcases v_t with ⟨res, res_in, v_⟩
-        specialize IH _ res res_in rfl v_ w_nξ _ _ v_αs_w
+        specialize IH res res_in v_ w_nξ _ _ v_αs_w
           (by cases side <;> simp_all [AnyNegFormula.in_side])
           (by apply Sequent.without_loaded_in_side_isFree _ _ side; clear IH
               cases side
@@ -209,7 +209,7 @@ theorem localLoadedDiamondList (αs : List Program) {X : Sequent}
       case oneSidedR YS orule YS_def => -- analogous to oneSidedL
         simp_all [applyLocalRule] -- uses locRulTru
         rcases v_t with ⟨res, res_in, v_⟩
-        specialize IH _ res res_in rfl v_ w_nξ _ _ v_αs_w
+        specialize IH res res_in v_ w_nξ _ _ v_αs_w
           (by cases side <;> simp_all [AnyNegFormula.in_side])
           (by apply Sequent.without_loaded_in_side_isFree _ _ side; clear IH
               cases side

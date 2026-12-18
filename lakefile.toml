@@ -8,11 +8,12 @@ weak.linter.mathlibStandardSet = true
 weak.linter.flexible = false  # maybe someday enable this
 # autoImplicit = false  # maybe someday enable this
 weak.linter.style.header = false # maybe someday enable this
+weak.linter.longDeclaration = false # maybe someday enable this
 
 [[require]]
 name = "mathlib"
 git = "https://github.com/leanprover-community/mathlib4.git"
-rev = "v4.36.0"
+rev = "v4.37.0"
 
 [[lean_lib]]
 name = "Pdl"

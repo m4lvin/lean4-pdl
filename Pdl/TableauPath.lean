@@ -486,7 +486,7 @@ theorem path_is_strict_ordering {s t : PathIn tab} : s < t → s ≠ t := by
     absurd seqt
     exact edge_is_strict_ordering set
   case tail k t s_k k_t ih =>
-    apply edge.TransGen_isAsymm.1 s k s_k
+    apply edge.TransGen_isAsymm.asymm s k s_k
     rw [seqt]
     apply Relation.TransGen.single k_t
 
@@ -784,7 +784,7 @@ lemma PathIn.rewind_length {Hist X} {tab : Tableau Hist X} (t : PathIn tab)
     (k : Fin (t.toHistory.length + 1)) : (t.rewind k).length + k = t.length := by
   induction t with
   | nil =>
-    have := k.2
+    have := k.isLt
     simp only [toHistory, List.length_nil, Nat.reduceAdd, Fin.val_eq_zero, zero_add,
       zero_lt_one] at this
     simp [rewind]
@@ -983,7 +983,7 @@ theorem PathIn.pdl_lt_pdl_of_lt {Hist X Y nrep bas r Z_in} {t1 t2} (h : t1 < t2)
 
 -- needs a better name
 theorem one_is_one_helper {h : k > 0} :
-    (1 : ℕ) = (1 : Fin (k + 1)).1 := by
+    (1 : ℕ) = (1 : Fin (k + 1)).val := by
   simp
   induction k
   case zero => simp_all
@@ -1434,7 +1434,7 @@ theorem exists_rewinds_middle {a b c : PathIn tab} (h : a ≤ b) (h' : b ≤ c) 
     apply not_le.1 at k_lt_k
     have this := rewind_order_reversing_if_not_nil k_lt_k c_ne_nil
     simp_all only [ne_eq]
-    apply edge.TransGen_isAsymm.1 a b ?_ this
+    apply edge.TransGen_isAsymm.asymm a b ?_ this
     apply Relation.TransGen_of_ReflTransGen h
     intro con
     simp_all only
@@ -1451,7 +1451,7 @@ def Finset.join [DecidableEq α] (M : Finset (Finset α)) : Finset α := M.sup i
 def allPaths : (tab : Tableau Hist X) → Finset (PathIn tab)
 | .loc _ _ lt next => { .nil } ∪
     (endNodesOf lt).attach.sup
-      (fun Y => (allPaths (next Y.1 Y.2)).image (fun p => PathIn.loc Y.2 p))
+      (fun Y => (allPaths (next Y.val Y.property)).image (fun p => PathIn.loc Y.property p))
 | .pdl _ _ _ next => {.nil} ∪ (allPaths next).image (fun p => PathIn.pdl p)
 | .lrep _ => { .nil }
 
@@ -1538,7 +1538,8 @@ lemma PathIn.length_lt_tab_size {H X} (tab : Tableau H X) (p : PathIn tab) :
       simp only [length, add_comm, Tableau.size, add_lt_add_iff_left]
       specialize IH Y Y_in tail
       refine lt_of_lt_of_le IH ?_
-      exact Finset.single_le_sum (f := fun x : {x // x ∈ endNodesOf lt} => (next x.1 x.2).size)
+      exact Finset.single_le_sum
+        (f := fun x : {x // x ∈ endNodesOf lt} => (next x.val x.property).size)
         (fun _ _ => Nat.zero_le _) (Finset.mem_attach _ ⟨Y, Y_in⟩)
   case pdl Hist X Y nflprerp bas r next IH =>
     cases p

@@ -37,14 +37,14 @@ lemma IsPartInterpolant.flip : isPartInterpolant X θ → isPartInterpolant X.fl
 /-- Transport an interpolant to the flipped tableau. -/
 def PartInterpolant.flipPath {p : PathIn tab}
     (ip : PartInterpolant (nodeAt p)) : PartInterpolant (nodeAt p.flip) :=
-  ⟨~ip.1, by rw [PathIn.nodeAt_flip]; exact IsPartInterpolant.flip ip.2⟩
+  ⟨~ip.val, by rw [PathIn.nodeAt_flip]; exact IsPartInterpolant.flip ip.property⟩
 
 /-- Transport an interpolant back from the flipped tableau. -/
 def PartInterpolant.unflipPath {p : PathIn tab}
     (ip : PartInterpolant (nodeAt p.flip)) : PartInterpolant (nodeAt p) := by
-  refine ⟨~ip.1, ?_⟩
+  refine ⟨~ip.val, ?_⟩
   have h : (nodeAt p.flip).flip = nodeAt p := by rw [PathIn.nodeAt_flip, Sequent.flip_flip]
-  exact h ▸ IsPartInterpolant.flip ip.2
+  exact h ▸ IsPartInterpolant.flip ip.property
 
 /-! ## From the coarse exits to the fine exits
 
@@ -139,7 +139,7 @@ lemma FinePathIn.exists_interpolant_of_coarse : ∀ {H : History} {Z : Sequent}
           rwa [nodeAt_loc_nil] at this
         exact ⟨hex.choose, hex.choose_spec⟩
       have := LocalTableau.interpolant lp.ltAt endθs
-      exact ⟨this.1, this.2⟩
+      exact ⟨this.val, this.property⟩
   | _, _, _, .pdlHere, hbr, _ => absurd (by simp [FinePathIn.atBigRoot]) hbr
   | _, _, _, .lrepHere, hbr, _ => absurd (by simp [FinePathIn.atBigRoot]) hbr
   | _, _, _, .loc Y_in tail, hbr, h => by
@@ -278,7 +278,7 @@ noncomputable def clusterInterpolation_right {tab : Tableau .nil X}
   -- Because we have a uniform tableau, also the fixed cluster C must have uniform steps.
   have hU : C.HasUniformSteps := LoadedCluster.uniformOfUniTab C t_u
   have exitIPs' : ∀ e ∈ C.exits, ∃ θ, isPartInterpolant (nodeAt e) θ :=
-    fun e he => ⟨(exitIPs e he).1, (exitIPs e he).2⟩
+    fun e he => ⟨(exitIPs e he).val, (exitIPs e he).property⟩
   have hθ : ∀ f ∈ C.fineExits, isPartInterpolant f.label (FinePathIn.itp f) :=
     C.fineExits_itp_spec exitIPs'
   refine ⟨C.itp FinePathIn.itp, C.itp_voc _ hθ, C.left_unsat_neg_itp hU hθ, ?_⟩

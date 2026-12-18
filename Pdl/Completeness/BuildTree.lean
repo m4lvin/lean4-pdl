@@ -16,7 +16,7 @@ def UniOpenLT (X : Sequent) : Type :=
   {lt : LocalTableau X // endNodesOf lt ≠ {} ∧ lt = uniLocalTab X}
 
 instance UniOpenLT.instDecidableEq {X} : DecidableEq (UniOpenLT X) :=
-  fun s t => decidable_of_iff (s.1 = t.1) Subtype.ext_iff.symm
+  fun s t => decidable_of_iff (s.val = t.val) Subtype.ext_iff.symm
 
 /-- All uniform open local tableaux for `X`: the singleton list containing `uniLocalTab X`
 if that has an end node, and the empty list otherwise.
@@ -53,7 +53,7 @@ inductive BuildTree : History → Sequent → Type
   /-- Prover plays the uniform local tab, we pick an end node
   (which must exist as otherwise prover wins). -/
   | loc {H X} (nbas : ¬ X.basic) (someLT : UniOpenLT.all X ≠ [])
-            (next : (lt : UniOpenLT X) → BuildChoice H X (endNodesOf lt.1))
+            (next : (lt : UniOpenLT X) → BuildChoice H X (endNodesOf lt.val))
             : BuildTree H X
   /-- Prover chooses PDL rule, never branches, so continue with unique child. -/
   | pdl {H X} (bas : X.basic) (someR : PdlRule.all X ≠ [])
@@ -84,7 +84,7 @@ def BuildChoice.size : BuildChoice H X YS → Nat
 end
 
 lemma BuildTree.size_lt_loc (H : History) (X : Sequent) (nbas : ¬X.basic)
-    (next : (lt : UniOpenLT X) → BuildChoice H X (endNodesOf lt.1))
+    (next : (lt : UniOpenLT X) → BuildChoice H X (endNodesOf lt.val))
     (ltX : UniOpenLT X) someLT :
     (next ltX).6.size < (BuildTree.loc nbas someLT next).size := by
   simp [BuildTree.size]
@@ -166,7 +166,7 @@ def buildTree (s : Strategy tableauGame Builder) {H X p}
         -- recursive call if we again have a ProverPos.
         cases newPos_def : posOf (X :: H) newSeq
         case inl newP =>
-          have _forTermination : Relation.TransGen tableauGame.wf.1 ⟨_,_, .inl newP⟩ ⟨_,_, .inl p⟩
+          have _forTermination : Relation.TransGen tableauGame.wf.rel ⟨_,_, .inl newP⟩ ⟨_,_, .inl p⟩
             := by rw [p_def, ← newPos_def]; exact Relation.TransGen.single ⟨Move.prPdl r⟩
           refine @buildTree s (X :: H) newSeq newP (stillWin ⟨_, _, Sum.inl newP⟩ ?_)
           rw [← newPos_def]
@@ -202,7 +202,7 @@ def buildTree (s : Strategy tableauGame Builder) {H X p}
         -- IDEA: use strategy `s` to choose move `mY` that picks the `Y ∈ endNodeOf ltX`:
         -- We want to define mY and then do rcases, but keep the information how it was defined.
         let mY_raw := s ⟨H, X, Sum.inr (.ltab nrep nbas (uniLocalTab X))⟩ (by simp) ne
-        have mY_def : mY_raw.1
+        have mY_def : mY_raw.val
             = s ⟨H, X, Sum.inr (.ltab nrep nbas (uniLocalTab X))⟩ (by simp) ne := rfl
         rcases mY_raw with ⟨mY, mY_prop⟩
         simp at mY_def
@@ -248,8 +248,8 @@ def buildTree (s : Strategy tableauGame Builder) {H X p}
           | .inl myP =>
             simp only
             -- Make recursive call:
-            have _forTermination : Relation.TransGen tableauGame.wf.1 ⟨_,_, .inl myP⟩ ⟨_,_, .inl p⟩
-              :=  by
+            have _forTermination :
+                Relation.TransGen tableauGame.wf.rel ⟨_,_, .inl myP⟩ ⟨_,_, .inl p⟩ := by
                 unfold WellFoundedRelation.rel Game.wf tableauGame
                 simp
                 apply @Relation.TransGen.trans _ _ _
@@ -289,7 +289,7 @@ def buildTree (s : Strategy tableauGame Builder) {H X p}
                 grind
 termination_by
   -- Might need 2 moves, so we use the transitive closure (which is still wellfounded)
-  tableauGame.wf.2.transGen.wrap (⟨H, X, Sum.inl p⟩ : GamePos)
+  tableauGame.wf.wf.transGen.wrap (⟨H, X, Sum.inl p⟩ : GamePos)
 decreasing_by
   all_goals
     simp_wf
@@ -623,7 +623,7 @@ The local pre-states come from paths in a local tableau,
 and PDL pre-states each consist of just a single node. -/
 def BuildTree.collect {H X} : (bt : BuildTree H X) → Finset (List Sequent)
   | .loc _ _ next => (UniOpenLT.all X).toFinset.sup
-                      fun lt => lt.1.pathsTo (next lt).4 ∪ (next lt).6.collect
+                      fun lt => lt.val.pathsTo (next lt).4 ∪ (next lt).6.collect
   | .pdl _ _ next => { [X] } ∪ (PdlRule.all X).toFinset.sup fun ⟨Y,r⟩ => (next Y r).collect
   | .freeRepeat _ => { } -- Not generating a pre-state here, go to companion instead !! ?? !!
   | .openLeaf _ _ => { [X] }
@@ -640,7 +640,7 @@ They are the `Finset` replacements of the old list-based unfolding of `collect`.
 lemma BuildTree.mem_collect_loc {H X} {nbas someLT next} {p : List Sequent} :
     p ∈ (BuildTree.loc (H := H) (X := X) nbas someLT next).collect
     ↔ ∃ lt ∈ UniOpenLT.all X,
-        p ∈ lt.1.pathsTo (next lt).4 ∨ p ∈ (next lt).6.collect := by
+        p ∈ lt.val.pathsTo (next lt).4 ∨ p ∈ (next lt).6.collect := by
   rw [BuildTree.collect]
   simp only [Finset.mem_sup, List.mem_toFinset, Finset.mem_union]
 
@@ -670,15 +670,15 @@ lemma BuildTree.collect_contains_root_of_not_freeRepeat {H X} (bt : BuildTree H 
   cases bt
   case loc nbas someLT next =>
     rcases List.exists_mem_of_ne_nil _ someLT with ⟨lt, lt_in⟩
-    rcases Finset.nonempty_iff_ne_empty.mpr
-      (LocalTableau.pathsTo_ne_nil (lt := lt.1) (Y := (next lt).4) BuildChoice.frth_mem)
+    rcases Finset.ne_empty_iff_nonempty.mp
+      (LocalTableau.pathsTo_ne_nil (lt := lt.val) (Y := (next lt).4) BuildChoice.frth_mem)
       with ⟨π, π_in⟩
     refine ⟨π, ?_, ?_⟩
     · rw [collect]
       simp only [Finset.mem_sup, List.mem_toFinset]
       exact ⟨lt, lt_in, Finset.mem_union_left _ π_in⟩
     · rw [LocalTableau.mem_pathsTo] at π_in
-      have := @LocalTableau.pathsHead_eq_self X lt.1 π π_in.1
+      have := @LocalTableau.pathsHead_eq_self X lt.val π π_in.1
       rw [← this]
       exact List.head_mem _
   case freeRepeat fr =>
@@ -710,7 +710,7 @@ lemma PreState.nonempty {H X} {bt : BuildTree H X} {π : PreState bt} : π.val �
   case loc nbas someLT next =>
     simp only [BuildTree.mem_collect_loc, LocalTableau.mem_pathsTo] at L_in
     rcases L_in with ⟨lt, lt_in, L_in|L_in⟩
-    · exact LocalTableau.paths_mem_nonempty lt.1 L L_in.1
+    · exact LocalTableau.paths_mem_nonempty lt.val L L_in.1
     · exact @PreState.nonempty _ _ (next lt).6 ⟨L, L_in⟩
   case pdl bas someR next =>
     simp only [BuildTree.mem_collect_pdl] at L_in
@@ -774,7 +774,7 @@ lemma PreState.mem_forms_iff {H X} {bt : BuildTree H X} {φ : Formula} {π : Pre
 lemma BuildTree.exists_mem_attach_forms_eq {bt : BuildTree [] H} {ρ : PreState bt} :
     ∃ a ∈ bt.collect.attach, PreState.forms a = ρ.forms := by
   simp
-  exact ⟨ρ.1, ρ.2, rfl⟩
+  exact ⟨ρ.val, ρ.property, rfl⟩
 
 lemma PreState.forms_saturated {X} {bt : BuildTree H X} {π : PreState bt} :
     saturated π.forms := by
@@ -886,7 +886,7 @@ lemma Match.collect_btAt_subset {H X} {bt : BuildTree H X} (m : Match bt) :
 /-- For any `Match` there exists a `PreState`
 containing the sequent at the end of the Match. -/
 lemma Match.existsPreState {X} {bt : BuildTree [] X} (m : Match bt) :
-    ∃ π : PreState bt, ∃ Z ∈ π.1, m.btAt.2.1 = Z := by
+    ∃ π : PreState bt, ∃ Z ∈ π.val, m.btAt.2.1 = Z := by
   by_cases m_frep : m.isFreeRepeat
   · -- We do not make a PreState here but go to the companion first.
     have IH := (m.companionOf m_frep).existsPreState
@@ -938,7 +938,7 @@ noncomputable def Match.toPreState {X} {bt : BuildTree [] X} (m : Match bt) : Pr
 
 /-- The result of `Match.toPreState` indeed contains the sequent at the end of the `Match`. -/
 lemma Match.toPreState_spec {X} {bt : BuildTree [] X} (m : Match bt) :
-    ∃ Z ∈ m.toPreState.1, m.btAt.2.1 = Z :=
+    ∃ Z ∈ m.toPreState.val, m.btAt.2.1 = Z :=
   Match.fitsPreState_iff.mp (List.find?_some (Option.some_get m.find?_fitsPreState_isSome).symm)
 
 /-- Search for the node in `bt` at which the list `p` of sequents is collected, and return the
@@ -1008,7 +1008,7 @@ lemma BuildTree.toMatchAux_head? : {H : History} → {X : Sequent} → (bt : Bui
         simp only [decide_eq_true_eq] at hnone
         simp only [BuildTree.mem_collect_loc] at hp
         rcases hp with ⟨lt, lt_in, hp | hp⟩
-        · rw [List.head?_eq_some_head (LocalTableau.paths_mem_nonempty lt.1 p
+        · rw [List.head?_eq_some_head (LocalTableau.paths_mem_nonempty lt.val p
               (LocalTableau.mem_pathsTo.mp hp).1),
             LocalTableau.pathsHead_eq_self (LocalTableau.mem_pathsTo.mp hp).1]
           simp [Match.btAt]
@@ -1202,7 +1202,7 @@ lemma PreState.freeUnfoldDiaMem_of_nonAtom {H X} {bt : BuildTree H X} {π : PreS
     -- If π comes from a path in one of the local tableaux here, then the unfold rule was used
     -- somewhere along that path, otherwise we recurse into the chosen sub-`BuildTree`.
     rcases p_in with ⟨lt, lt_in, p_in_lt | p_in_next⟩
-    · rcases LocalTableau.paths_freeUnfoldDia (lt := lt.1) α_notAtom p p_in_lt.1 in_forms
+    · rcases LocalTableau.paths_freeUnfoldDia (lt := lt.val) α_notAtom p p_in_lt.1 in_forms
         with ⟨Fδ, Fδ_in, hall⟩
       rcases Fδ with ⟨F, δ⟩
       exact ⟨⟨F, δ⟩, Fδ_in, by simpa [Yset] using hall⟩
@@ -1255,7 +1255,7 @@ lemma PreState.loadUnfoldMem_of_nonAtom {H X} {bt : BuildTree H X} {π : PreStat
     -- If π comes from a path in one of the local tableaux here, then the load rule was used
     -- somewhere along that path, otherwise we recurse into the chosen sub-`BuildTree`.
     rcases p_in with ⟨lt, lt_in, p_in_lt | p_in_next⟩
-    · exact LocalTableau.paths_loadUnfoldDia (lt := lt.1) α_notAtom p p_in_lt.1 in_forms
+    · exact LocalTableau.paths_loadUnfoldDia (lt := lt.val) α_notAtom p p_in_lt.1 in_forms
     · have IH := @PreState.loadUnfoldMem_of_nonAtom _ _ (next lt).6 ⟨p, p_in_next⟩ α ξ α_notAtom
       simp only [PreState.wForms] at IH
       exact IH in_forms

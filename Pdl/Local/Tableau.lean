@@ -82,14 +82,14 @@ def lmOfFormula : (f : Formula) → Nat
 | ⌈·_⌉ _ => 0 -- No more local steps
 | ~⌈·_⌉ _ => 0 -- No more local steps
 | ⌈α⌉φ => 1 + lmOfFormula φ -- unfoldBox
-            + ((testsOfProgram α).attach.map (fun τ => lmOfFormula (~τ.1))).sum
+            + ((testsOfProgram α).attach.map (fun τ => lmOfFormula (~τ.val))).sum
 | ~⌈α⌉φ => 1 + lmOfFormula (~φ)
-             + ((testsOfProgram α).attach.map (fun τ => lmOfFormula τ.1)).sum
+             + ((testsOfProgram α).attach.map (fun τ => lmOfFormula τ.val)).sum
 decreasing_by
   all_goals simp_wf
   all_goals try linarith
   all_goals
-    have := testsOfProgram_sizeOf_lt _ _ τ.2
+    have := testsOfProgram_sizeOf_lt _ _ τ.property
     linarith
 
 theorem lmOfFormula_lt_box_of_nonAtom (h : ¬ α.isAtomic) :
@@ -140,7 +140,7 @@ theorem unfoldBox.decreases_lmOf_nonAtomic {α : Program} {φ : Formula} {X : Li
     · subst_eqs; linarith
     · subst def_ψ
       suffices lmOfFormula (~τ)
-          < (List.map (fun x => lmOfFormula (~ (x.1))) (testsOfProgram (α;'β)).attach).sum.succ by
+          < (List.map (fun x => lmOfFormula (~ (x.val))) (testsOfProgram (α;'β)).attach).sum.succ by
         simp_all
         linarith
       rw [@List.attach_map_val _ _ (testsOfProgram (α;'β)) (fun x => lmOfFormula (~↑x))]
@@ -155,7 +155,7 @@ theorem unfoldBox.decreases_lmOf_nonAtomic {α : Program} {φ : Formula} {X : Li
     · subst_eqs; linarith
     · subst def_ψ
       suffices lmOfFormula (~τ)
-          < (List.map (fun x => lmOfFormula (~ (x.1))) (testsOfProgram (α⋓β)).attach).sum.succ by
+          < (List.map (fun x => lmOfFormula (~ (x.val))) (testsOfProgram (α⋓β)).attach).sum.succ by
         simp_all
         linarith
       rw [@List.attach_map_val _ _ (testsOfProgram (α⋓β)) (fun x => lmOfFormula (~↑x))]
@@ -168,7 +168,7 @@ theorem unfoldBox.decreases_lmOf_nonAtomic {α : Program} {φ : Formula} {X : Li
     · subst_eqs; linarith
     · subst def_ψ
       suffices lmOfFormula (~τ)
-          < (List.map (fun x => lmOfFormula (~ (x.1))) (testsOfProgram (∗β)).attach).sum.succ by
+          < (List.map (fun x => lmOfFormula (~ (x.val))) (testsOfProgram (∗β)).attach).sum.succ by
         simp_all
         linarith
       rw [@List.attach_map_val _ _ (testsOfProgram (∗β)) (fun x => lmOfFormula (~↑x))]
@@ -181,7 +181,7 @@ theorem unfoldBox.decreases_lmOf_nonAtomic {α : Program} {φ : Formula} {X : Li
     · subst_eqs; linarith
     · subst def_ψ
       suffices lmOfFormula (~τ)
-          < (List.map (fun x => lmOfFormula (~ (x.1))) (testsOfProgram (?'τ0)).attach).sum.succ by
+          < (List.map (fun x => lmOfFormula (~ (x.val))) (testsOfProgram (?'τ0)).attach).sum.succ by
         simp_all
         linarith
       rw [@List.attach_map_val _ _ (testsOfProgram (?'τ0)) (fun x => lmOfFormula (~↑x))]
@@ -656,9 +656,7 @@ def endNode_to_endNodeOfChild {X lrA} def_X subTabs {E}
   have A_ne : A ≠ {} := by
     unfold A; simp
     rcases E_in with ⟨Y, Y_in, E_in⟩
-    push Not
-    use Y
-    exact (Finset.mem_filterMap _).mpr ⟨⟨Y, Y_in⟩, Finset.mem_attach _ _, by simp [E_in]⟩
+    exact ⟨Y, (Finset.mem_filterMap _).mpr ⟨⟨Y, Y_in⟩, Finset.mem_attach _ _, by simp [E_in]⟩⟩
   let L := A.seqSort
   have L_ne : L ≠ {} := by unfold L; simp_all
   let Y := L.head L_ne
@@ -760,5 +758,5 @@ theorem endNodesOf_nonbasic_non_eq {X Y} (lt : LocalTableau X) (X_nonbas : ¬ X.
 -- upstream me / Haitian? ;-)
 lemma IsDershowitzMannaLT.irrefl [Preorder α] [WellFoundedLT α] (X : Multiset α) :
     ¬ Multiset.IsDershowitzMannaLT X X := by
-  apply (WellFounded.irrefl (?_)).1
-  exact (@Multiset.instWellFoundedIsDershowitzMannaLT α _ _).2
+  apply (WellFounded.irrefl (?_)).irrefl
+  exact (@Multiset.instWellFoundedIsDershowitzMannaLT α _ _).wf

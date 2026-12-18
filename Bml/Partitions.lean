@@ -39,12 +39,12 @@ def InterpolantInductionStep
     cases def_rule : rule with
     -- ONESIDED L
     | oneSidedL orule =>
-      let interList :=  (C.attach).map <| fun ⟨c, cinC⟩ => (subθs c cinC).1
+      let interList :=  (C.attach).map <| fun ⟨c, cinC⟩ => (subθs c cinC).val
       use bigDis interList
       constructor
       · intro ℓ ℓ_in_inter
         let ⟨⟨c,c_in_C⟩, _, ℓ_in_c'θ⟩ := choice_property_in_image <| vocOfBigDis ℓ_in_inter
-        have ℓ_in_c : ℓ ∈ jvoc c := (subθs c c_in_C).2 |> And.left <| ℓ_in_c'θ
+        have ℓ_in_c : ℓ ∈ jvoc c := (subθs c c_in_C).property |> And.left <| ℓ_in_c'θ
         exact localRuleApp_does_not_increase_vocab ruleA c c_in_C <| ℓ_in_c
       · constructor
         · intro L_and_nθ_sat
@@ -62,25 +62,25 @@ def InterpolantInductionStep
             oneSidedRule_implies_child_sat_L def_ruleA def_rule L_and_bigC_sat
           have sat_c_θ : Satisfiable (c.1 ∪ {(bigCon <| interList.map (~·))}) :=
              (sat_double_neq_invariant (bigCon <| interList.map (~·))).mp sat_c_nnθ
-          have sat_c_c'sθ : Satisfiable <| c.1 ∪ {~ (subθs c c_in_C).1} :=
-            bigConNeg_union_sat_down sat_c_θ (subθs c c_in_C).1
+          have sat_c_c'sθ : Satisfiable <| c.1 ∪ {~ (subθs c c_in_C).val} :=
+            bigConNeg_union_sat_down sat_c_θ (subθs c c_in_C).val
               (by simp (config := {zetaDelta := true}); use c, c_in_C)
-          exact (subθs c c_in_C).2 |> And.right |> And.left <| sat_c_c'sθ
+          exact (subθs c c_in_C).property |> And.right |> And.left <| sat_c_c'sθ
         · intro R_and_θ_sat
           have ⟨⟨c,c_in_C⟩, _, sat_cθ⟩ :=
             choice_property_in_image <| bigDis_union_sat_down R_and_θ_sat
           have cR_eq_R : c.2 = R :=
             oneSidedRule_preserves_other_side_L def_ruleA def_rule c c_in_C
           rw[←cR_eq_R] at sat_cθ
-          exact (subθs c c_in_C).2 |> And.right |> And.right <| sat_cθ
+          exact (subθs c c_in_C).property |> And.right |> And.right <| sat_cθ
     -- ONESIDED R: dual to ONESIDED L
     | oneSidedR orule =>
-      let interList :=  (C.attach).map <| fun ⟨c, cinC⟩ => (subθs c cinC).1
+      let interList :=  (C.attach).map <| fun ⟨c, cinC⟩ => (subθs c cinC).val
       use bigCon interList
       constructor
       · intro ℓ ℓ_in_inter
         let ⟨⟨c,c_in_C⟩, _, ℓ_in_c'θ⟩ := choice_property_in_image <| vocOfBigCon ℓ_in_inter
-        have ℓ_in_c : ℓ ∈ jvoc c := (subθs c c_in_C).2 |> And.left <| ℓ_in_c'θ
+        have ℓ_in_c : ℓ ∈ jvoc c := (subθs c c_in_C).property |> And.left <| ℓ_in_c'θ
         exact localRuleApp_does_not_increase_vocab ruleA c c_in_C <| ℓ_in_c
       · constructor
         · intro L_and_nθ_sat
@@ -99,14 +99,14 @@ def InterpolantInductionStep
           have L_inv_to_rightrule : c.1 = L :=
             oneSidedRule_preserves_other_side_R def_ruleA def_rule c c_in_C
           rw[←L_inv_to_rightrule] at sat_c'sθ
-          exact (subθs c c_in_C).2 |> And.right |> And.left <| sat_c'sθ
+          exact (subθs c c_in_C).property |> And.right |> And.left <| sat_c'sθ
         · intro R_and_θ_sat
           let ⟨⟨c,c_in_C⟩,_,sat_c_θ⟩ :=
             oneSidedRule_implies_child_sat_R def_ruleA def_rule R_and_θ_sat
-          have sat_c'sθ : Satisfiable <| c.2 ∪ {(subθs c c_in_C).1} :=
-              bigCon_union_sat_down sat_c_θ ((subθs c c_in_C).1)
+          have sat_c'sθ : Satisfiable <| c.2 ∪ {(subθs c c_in_C).val} :=
+              bigCon_union_sat_down sat_c_θ ((subθs c c_in_C).val)
                 (by simp (config := {zetaDelta := true}); use c, c_in_C)
-          exact (subθs c c_in_C).2 |> And.right |> And.right <| sat_c'sθ
+          exact (subθs c c_in_C).property |> And.right |> And.right <| sat_c'sθ
     -- LRNEG L
     | LRnegL φ =>
       use φ
@@ -340,7 +340,7 @@ theorem map_sum_le_map_sum {α} (xs ys : List α)
     (h : xs.Sublist ys) -- NOTE: subset is not enough!
     (f : { x // x ∈ xs } → Nat)
     (g : { x // x ∈ ys } → Nat)
-    (agree : ∀ x ∈ xs.attach, ∀ x_in_ys, f x = g ⟨x.1, x_in_ys⟩)
+    (agree : ∀ x ∈ xs.attach, ∀ x_in_ys, f x = g ⟨x.val, x_in_ys⟩)
     : (List.map f xs.attach).sum ≤ (List.map g ys.attach).sum := by
   have : (List.map f xs.attach).Sublist (List.map g ys.attach) := by
     let ff := fun a ha => f ⟨a,ha⟩
@@ -365,15 +365,15 @@ theorem childNext_lt {C LR lrApp}
   have := childNext_eq subTabs next cLR c_in_C
   simp_all [ClosedTableau.length, LocalTableau.length]
   have :   (subTabs cLR c_in_C).length
-         ≤ (List.map (fun x => (subTabs x.1 x.2).length) C.attach).sum := by
+         ≤ (List.map (fun x => (subTabs x.val x.property).length) C.attach).sum := by
     have := List.mem_attach _ ⟨_, c_in_C⟩
-    have := elem_lt_map_sum this (fun x => (subTabs x.1 x.2).length)
+    have := elem_lt_map_sum this (fun x => (subTabs x.val x.property).length)
     linarith
   have :
-      (List.map (fun x => (childNext subTabs next cLR c_in_C x.1 x.2).length)
+      (List.map (fun x => (childNext subTabs next cLR c_in_C x.val x.property).length)
                 (endNodesOf ⟨cLR, subTabs cLR c_in_C⟩).attach).sum
       ≤
-      (List.map (fun x => (next x.1 x.2).length)
+      (List.map (fun x => (next x.val x.property).length)
                 (endNodesOf ⟨LR, LocalTableau.fromRule lrApp subTabs⟩).attach).sum := by
     apply map_sum_le_map_sum
       (endNodesOf ⟨cLR, subTabs cLR c_in_C⟩)
@@ -391,7 +391,7 @@ theorem simple_lt
   (next cLR h).length < (ClosedTableau.loc (LocalTableau.fromSimple isSimple) next).length :=  by
   simp_all [ClosedTableau.length, LocalTableau.length]
   have := List.mem_attach _ ⟨_, h⟩
-  have := elem_lt_map_sum this (fun x => (next x.1 x.2).length)
+  have := elem_lt_map_sum this (fun x => (next x.val x.property).length)
   linarith
 
 -- NOTE for doing this in PDL some day, it seems better to split things:
@@ -416,8 +416,8 @@ def tabToInt {LR : TNode} (tab : ClosedTableau LR) : PartInterpolant LR :=
       exact diamondproj_does_not_increase_vocab_L nBoxφ_in_L (pθ.property.left ℓ_in_θ)
     · constructor -- implication property
       · rw [sat_double_neq_invariant]
-        exact projection_reflects_unsat_L_L nBoxφ_in_L pθ.2.2.1
-      · exact projection_reflects_unsat_L_R nBoxφ_in_L pθ.2.2.2
+        exact projection_reflects_unsat_L_L nBoxφ_in_L pθ.property.2.1
+      · exact projection_reflects_unsat_L_R nBoxφ_in_L pθ.property.2.2
   -- dual to atmL
   | (@ClosedTableau.atmR LR' φ nBoxφ_in_R _simple_LR' cTabProj) => by
     let pθ := tabToInt cTabProj
@@ -428,8 +428,8 @@ def tabToInt {LR : TNode} (tab : ClosedTableau LR) : PartInterpolant LR :=
       rcases LR' with ⟨L',R'⟩
       exact diamondproj_does_not_increase_vocab_R nBoxφ_in_R (pθ.property.left ℓ_in_θ)
     · constructor -- implication property
-      · exact projection_reflects_unsat_R_L nBoxφ_in_R pθ.2.2.1
-      · exact projection_reflects_unsat_R_R nBoxφ_in_R pθ.2.2.2
+      · exact projection_reflects_unsat_R_L nBoxφ_in_R pθ.property.2.1
+      · exact projection_reflects_unsat_R_R nBoxφ_in_R pθ.property.2.2
 termination_by tab.length
 decreasing_by
   all_goals

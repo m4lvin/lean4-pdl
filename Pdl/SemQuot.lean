@@ -10,9 +10,9 @@ public import Pdl.Star
 /-! ## Defining the Quotient of Formulas -/
 
 theorem semEquiv.Equivalence : Equivalence semEquiv :=
-  ⟨ semEquiv.refl.1
-  , fun xy => semEquiv.symm.1 _ _ xy
-  , fun xy yz => semEquiv.trans.1 _ _ _ xy yz ⟩
+  ⟨ semEquiv.refl.refl
+  , fun xy => semEquiv.symm.symm _ _ xy
+  , fun xy yz => semEquiv.trans.trans _ _ _ xy yz ⟩
 
 instance Formula.instSetoid : Setoid Formula := ⟨semEquiv, semEquiv.Equivalence⟩
 
@@ -22,9 +22,9 @@ abbrev SemProp := Quotient Formula.instSetoid
 /-! ## Defining the Quotient of Programs -/
 
 theorem relEquiv.Equivalence : Equivalence relEquiv :=
-  ⟨ relEquiv.refl.1
-  , fun xy => relEquiv.symm.1 _ _ xy
-  , fun xy yz => relEquiv.trans.1 _ _ _ xy yz ⟩
+  ⟨ relEquiv.refl.refl
+  , fun xy => relEquiv.symm.symm _ _ xy
+  , fun xy yz => relEquiv.trans.trans _ _ _ xy yz ⟩
 
 instance Program.instSetoid : Setoid Program := ⟨relEquiv, relEquiv.Equivalence⟩
 

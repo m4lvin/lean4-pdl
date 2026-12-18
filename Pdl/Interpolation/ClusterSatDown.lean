@@ -487,7 +487,7 @@ lemma satDown_three_basic {Δ Y y ys} (hΔ : Δ ∈ C.lambdaTwo)
     distance_list_iff_relate_Seq.mpr hgam
   have hone : distance M (·A : Program) v v' = 1 := by
     simp only [distance, ite_eq_left hAv']
-  have hw0Y : evaluate M (w0 : W) (~ Y.loadedFma) := by rw [hfma]; exact w0.2
+  have hw0Y : evaluate M (w0 : W) (~ Y.loadedFma) := by rw [hfma]; exact w0.property
   have hwdY : witDist M v' Y ≤ distance_list M v' (w0 : W) Y.loadedProgs :=
     iInf_le (fun w : {w : W // evaluate M w (~ Y.loadedFma)} =>
       distance_list M v' w Y.loadedProgs) ⟨(w0 : W), hw0Y⟩

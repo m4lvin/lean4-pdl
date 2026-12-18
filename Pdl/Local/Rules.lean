@@ -229,8 +229,8 @@ theorem LocalRule.heq_of_index_eq : ∀ {X X' YS YS'}
     subst this; rfl
   case oneSidedL.oneSidedR precond ress orule YS_def precond' ress' orule' YS_def' =>
     exact absurd hL orule.precond_ne_nil
-  case oneSidedL.LRnegL => simp at hR
-  case oneSidedL.LRnegR => simp at hR
+  case oneSidedL.LRnegL => exact absurd hR (Finset.singleton_nonempty _).ne_empty.symm
+  case oneSidedL.LRnegR => exact absurd hR (Finset.singleton_nonempty _).ne_empty.symm
   case oneSidedL.loadedL => simp at hO
   case oneSidedL.loadedR => simp at hO
   case oneSidedR.oneSidedL precond ress orule YS_def precond' ress' orule' YS_def' =>
@@ -244,8 +244,8 @@ theorem LocalRule.heq_of_index_eq : ∀ {X X' YS YS'}
     subst hress; subst hR
     have : orule = orule' := Subsingleton.elim _ _
     subst this; rfl
-  case oneSidedR.LRnegL => simp at hL
-  case oneSidedR.LRnegR => simp at hL
+  case oneSidedR.LRnegL => exact absurd hL (Finset.singleton_nonempty _).ne_empty.symm
+  case oneSidedR.LRnegR => exact absurd hL (Finset.singleton_nonempty _).ne_empty.symm
   case oneSidedR.loadedL => simp at hO
   case oneSidedR.loadedR => simp at hO
   case LRnegL.oneSidedL => simp at hR
@@ -988,9 +988,9 @@ lemma LocalRuleApp.preserve_bottom_down (lra : LocalRuleApp) :
   case oneSidedL ress orule ress_def => cases orule <;> simp_all <;> grind
   case oneSidedR ress orule ress_def => cases orule <;> simp_all <;> grind
   case loadedL ress chi lrule ress_def => cases lrule <;> simp_all <;>
-    intros <;> subst_eqs <;> simp_all <;> grind
+    intros <;> subst_eqs <;> grind
   case loadedR ress chi lrule ress_def => cases lrule <;> simp_all <;>
-    intros <;> subst_eqs <;> simp_all <;> grind
+    intros <;> subst_eqs <;> grind
 
 lemma LocalRuleApp.preserve_atom_down (lra : LocalRuleApp) :
     ∀ Y ∈ lra.C, ∀ p : Nat,
@@ -1001,9 +1001,9 @@ lemma LocalRuleApp.preserve_atom_down (lra : LocalRuleApp) :
   case oneSidedL ress orule ress_def => cases orule <;> simp_all <;> grind
   case oneSidedR ress orule ress_def => cases orule <;> simp_all <;> grind
   case loadedL ress chi lrule ress_def =>
-    cases lrule <;> simp_all <;> intros <;> subst_eqs <;> simp_all <;> grind
+    cases lrule <;> simp_all <;> intros <;> subst_eqs <;> grind
   case loadedR ress chi lrule ress_def =>
-    cases lrule <;> simp_all <;> intros <;> subst_eqs <;> simp_all <;> grind
+    cases lrule <;> simp_all <;> intros <;> subst_eqs <;> grind
 
 lemma LocalRuleApp.preserve_neg_atom_down (lra : LocalRuleApp) :
     ∀ Y ∈ lra.C, ∀ p : Nat,

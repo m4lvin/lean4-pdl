@@ -756,15 +756,15 @@ noncomputable def Sequent.all_subseteq_FL (Y : Sequent) :
   let XR  ← ((Y.R ∪ Y.O.R).FL).powerset.attach
   let XOR ← ((Y.R ∪ Y.O.R).FL).powerset.attach
   -- Now we still need to generate all possible `XO : Olf` from `XOL` and `XOR`.
-  let OLs : Finset Olf:= XOL.1.sup (fun φ => φ.allNegLoads.toFinset.image (some ∘ Sum.inl))
-  let ORs : Finset Olf:= XOR.1.sup (fun φ => φ.allNegLoads.toFinset.image (some ∘ Sum.inr))
+  let OLs : Finset Olf:= XOL.val.sup (fun φ => φ.allNegLoads.toFinset.image (some ∘ Sum.inl))
+  let ORs : Finset Olf:= XOR.val.sup (fun φ => φ.allNegLoads.toFinset.image (some ∘ Sum.inr))
   let XO ← ({(none : Olf)} ∪ OLs ∪ ORs).attach
-  let X : Sequent := ⟨XL.1, XR.1, XO.1⟩
+  let X : Sequent := ⟨XL.val, XR.val, XO.val⟩
   have h : X.subseteq_FL Y := by
     unfold X
     rcases Y with ⟨L',R',O'⟩
     refine ⟨?_, ?_, ?_, ?_⟩ <;> simp
-    · have := XL.2
+    · have := XL.property
       simp only [Finset.mem_powerset, Sequent.L_eq, Sequent.O_eq] at this
       exact this
     · simp only [Olf.L]
@@ -778,10 +778,10 @@ noncomputable def Sequent.all_subseteq_FL (Y : Sequent) :
       simp only [negUnload] at this
       rw [this]
       suffices φ ∈ (L' ∪ O'.L).FL by aesop
-      have := XOL.2
+      have := XOL.property
       simp only [Finset.mem_powerset, L_eq, O_eq] at this
       exact this φ_in
-    · have := XR.2
+    · have := XR.property
       simp only [Finset.mem_powerset, R_eq, O_eq] at this
       exact this
     · simp only [Olf.R]
@@ -795,7 +795,7 @@ noncomputable def Sequent.all_subseteq_FL (Y : Sequent) :
       simp only [negUnload] at this
       rw [this]
       suffices φ ∈ (R' ∪ O'.R).FL by aesop
-      have := XOR.2
+      have := XOR.property
       simp only [Finset.mem_powerset, R_eq, O_eq] at this
       exact this φ_in
   return ⟨X, h⟩
@@ -840,7 +840,7 @@ noncomputable instance Sequent.subseteq_FL_fintype {X : Sequent} :
   ⟨ Sequent.all_subseteq_FL X, fun ⟨Y, Y_in⟩ => X.all_subseteq_FL_complete Y Y_in ⟩
 
 noncomputable def Sequent.allSeqt_subseteq_FL (X : Sequent) : Finset Sequent :=
-  (X.all_subseteq_FL.image (fun x => x.1))
+  (X.all_subseteq_FL.image (fun x => x.val))
 
 /-! ## New stuff, now about Sequent instead of Seqt -/
 
@@ -1222,7 +1222,7 @@ theorem gameP_general Hist (X : Sequent) (sP : Strategy tableauGame Prover) (pos
       -- Using lemma that if sP is winning here then sP is still winning after sP moves.
       have still_winning : winning sP the_move := winning_of_winning_move P_turn (pos_def ▸ h)
       -- Now use IH to get the remaining tableau.
-      have IH := gameP_general _ _ sP _ (theMoves_isUni the_move.2) still_winning -- okay ??
+      have IH := gameP_general _ _ sP _ (theMoves_isUni the_move.property) still_winning -- okay ??
       rcases the_move with ⟨⟨newHist, newX, newPos⟩, nextPosIn⟩
       simp only at IH
       obtain ⟨new_tab_from_IH, new_uni⟩ := IH
@@ -1341,7 +1341,7 @@ theorem gameP_general Hist (X : Sequent) (sP : Strategy tableauGame Prover) (pos
       -- Using lemma that if sP is winning here then sP is still winning after sP moves.
       have still_winning : winning sP the_move := winning_of_winning_move P_turn (pos_def ▸ h)
       -- Now use IH to get the remaining tableau.
-      have IH := gameP_general _ _ sP _ (theMoves_isUni the_move.2) still_winning -- okay ??
+      have IH := gameP_general _ _ sP _ (theMoves_isUni the_move.property) still_winning -- okay ??
       rcases the_move with ⟨⟨newHist, newX, newPos⟩, nextPosIn⟩
       simp only at IH
       simp only [Game.Pos.moves, pos_def, Game.moves] at nextPosIn
@@ -1372,7 +1372,7 @@ theorem gameP_general Hist (X : Sequent) (sP : Strategy tableauGame Prover) (pos
       choose next next_uni using next'
       exact ⟨Tableau.loc nrep nbas (uniLocalTab X) next, uniLocalTab_isUni X, next_uni⟩
 termination_by
-  tableauGame.wf.2.wrap ⟨Hist, X, pos⟩ -- note `pos`, not `posOf` here.
+  tableauGame.wf.wf.wrap ⟨Hist, X, pos⟩ -- note `pos`, not `posOf` here.
 decreasing_by
   all_goals
     apply tableauGame.move_rel

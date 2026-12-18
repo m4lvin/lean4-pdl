@@ -135,9 +135,6 @@ theorem ENat.min_neq_top_iff {M N : ℕ∞} : min M N ≠ ⊤ ↔ (M ≠ ⊤) �
 theorem List.exists_mem_singleton {p : α → Prop} : (∃ x ∈ [a], p x) ↔ p a :=
   ⟨fun ⟨_, ⟨x_in, px⟩⟩ ↦ mem_singleton.mp x_in ▸ px, (⟨_, ⟨mem_singleton_self _, ·⟩⟩)⟩
 
-theorem ite_eq_right_of_ne_left [Decidable c] (h : ite c t e ≠ t) : ite c t e = e :=
-  (ite_eq_or_eq ..).elim (False.elim ∘ h) id
-
 def WithTop.domain (f : ι → WithTop α) : Set α := { a | ∃ i, f i = a }
 
 theorem domain_nonempty_of_iInf_ne_top {f : ι → ℕ∞} (h : iInf f ≠ ⊤) :
@@ -147,8 +144,14 @@ theorem domain_nonempty_of_iInf_ne_top {f : ι → ℕ∞} (h : iInf f ≠ ⊤) 
 
 open Classical in
 theorem ENat.iInf_eq_find_of_ne_top {f : ι → ℕ∞} (h : iInf f ≠ ⊤)
-    : iInf f = Nat.find (domain_nonempty_of_iInf_ne_top h) :=
-  (ite_eq_right_of_ne_left h).trans <| congr_arg _ <| dite_eq_left _
+    : iInf f = Nat.find (domain_nonempty_of_iInf_ne_top h) := by
+  apply le_antisymm
+  · have ⟨i, spec⟩ := Nat.find_spec (domain_nonempty_of_iInf_ne_top h)
+    exact (iInf_le f i).trans_eq spec
+  · refine le_iInf fun j => ?_
+    cases hj : f j with
+    | top => exact le_top
+    | coe m => exact ENat.natCast_le_natCast.mpr (Nat.find_min' _ ⟨j, hj⟩)
 
 open Classical in
 theorem iInf_exists_eq_of_ne_top {f : ι → ℕ∞} (h : iInf f ≠ ⊤) : ∃ i, iInf f = f i :=

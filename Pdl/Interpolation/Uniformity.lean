@@ -827,6 +827,7 @@ decreasing_by
 
 lemma uniLocalTab_isUni (X : Sequent) : (uniLocalTab X).IsUni := by
   rw [uniLocalTab]
+  dsimp only
   split
   · rw [LocalTableau.IsUni]; trivial
   · rename_i bas

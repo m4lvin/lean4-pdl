@@ -66,11 +66,8 @@ theorem signature_iff {W} {M : KripkeModel W} {w : W} :
   simp [signature, conEval]
   constructor
   · intro w_ℓ τ τ_in
-    cases em (ℓ ⟨τ, τ_in⟩)
-    · specialize w_ℓ τ τ τ_in
-      aesop
-    · specialize w_ℓ (~τ) τ τ_in
-      aesop
+    specialize w_ℓ τ τ_in
+    aesop
   · aesop
 
 -- Now come two out of the three facts about test profiles and signatures.
@@ -99,15 +96,16 @@ theorem signature_contradiction_of_neq_TPs {ℓ ℓ' : TP α} :
   intro ldiff W M w
   simp_all only [List.mem_attach, forall_true_left, Subtype.forall, not_forall, evaluate, not_and]
   rcases ldiff with ⟨τ, τ_in, disagree⟩
-  simp_all [signature, conEval]
+  simp_all only [signature, conEval, List.mem_map, List.mem_attach, true_and, Subtype.exists,
+    forall_exists_index, ↓forallImpEq, forall_const, not_forall]
   intro ℓ_conform
   cases em (ℓ ⟨τ,τ_in⟩)
-  · specialize ℓ_conform τ τ τ_in
-    simp_all only [ite_true, forall_true_left]
+  · specialize ℓ_conform τ τ_in
+    simp_all only [ite_true]
     use τ
     simp_all
-  · specialize ℓ_conform (~τ) τ τ_in
-    simp_all only [Bool.not_eq_true, evaluate]
+  · specialize ℓ_conform τ τ_in
+    simp_all only [Bool.not_eq_true]
     use τ
     simp_all
 
@@ -628,7 +626,7 @@ theorem boxHelperTP α (ℓ : TP α) :
     rw [this] at φ_in
     clear this
     rcases φ_in with ⟨τ, τ_in, φ_def, not_ℓ_τ⟩
-    specialize w_ℓ φ τ
+    specialize w_ℓ τ τ_in
     aesop
   · intro ψ W M w
     simp [conEval, Bset]
@@ -641,7 +639,7 @@ theorem boxHelperTP α (ℓ : TP α) :
         rcases φ_in_F with ⟨τ, τ_in, φ_def, not_ℓ_τ⟩
         subst φ_def
         simp_all [signature, conEval]
-        specialize w_sign (~τ) τ
+        specialize w_sign τ τ_in
         aesop
       · aesop
 
@@ -836,9 +834,8 @@ theorem localBoxTruthI γ ψ (ℓ : TP γ) :
           rw [F_mem_iff_neg α ℓ φ] at φ_in_F
           rcases φ_in_F with ⟨τ, τ_in, def_φ, not_ℓ_τ⟩
           simp [signature,conEval] at w_sign_ℓ
-          apply w_sign_ℓ _ τ
-          · simp_all
-          · simp_all [testsOfProgram]
+          have := w_sign_ℓ τ (by simp_all [testsOfProgram])
+          simp_all
         case inr φ_from_P =>
           rcases φ_from_P with ⟨δ, bla, def_φ⟩
           apply rhs.1 φ
@@ -852,9 +849,8 @@ theorem localBoxTruthI γ ψ (ℓ : TP γ) :
           rw [F_mem_iff_neg β ℓ φ] at φ_in_F
           rcases φ_in_F with ⟨τ, τ_in, def_φ, not_ℓ_τ⟩
           simp [signature,conEval] at w_sign_ℓ
-          apply w_sign_ℓ _ τ
-          · simp_all
-          · simp_all [testsOfProgram]
+          have := w_sign_ℓ τ (by simp_all [testsOfProgram])
+          simp_all
         case inr φ_from_P =>
           rcases φ_from_P with ⟨δ, bla, def_φ⟩
           apply rhs.1 φ
@@ -952,12 +948,12 @@ theorem localBoxTruthI γ ψ (ℓ : TP γ) :
           simp [conEval, Bset, F, P] at *
           rintro f (f_in_Fβ|(f_eq_ψ|f_from_Pβ))
           · simp [signature, conEval] at lhs
-            have := lhs.2 f
-            clear lhs
             rw [F_mem_iff_neg] at f_in_Fβ
             simp at f_in_Fβ
             rcases f_in_Fβ with ⟨τ, f_def, ⟨τ_in, bla⟩⟩
-            apply this τ <;> simp_all [testsOfProgram]
+            have := lhs.2 τ (by simp [testsOfProgram]; exact τ_in)
+            clear lhs
+            simp_all [testsOfProgram]
           · apply w_Xℓ'
             right
             left
@@ -1084,10 +1080,7 @@ theorem localBoxTruthI γ ψ (ℓ : TP γ) :
               simp_all
             · have := hyp.2
               simp [evaluate, signature, conEval] at *
-              specialize this τ τ (by simp [testsOfProgram]; exact τ_in)
-              simp at this
-              apply this
-              intro
+              specialize this τ (by simp [testsOfProgram]; exact τ_in)
               simp_all
           · exact δ_in
         simp [boxes_append]
@@ -1136,7 +1129,7 @@ theorem localBoxTruthI γ ψ (ℓ : TP γ) :
               simp [disEval, conEval]
               use ℓ
               simp_all
-              intro f δ δ_in _ def_f
+              intro δ δ_in _
               apply w_Xβ
               right
               aesop
@@ -1145,7 +1138,7 @@ theorem localBoxTruthI γ ψ (ℓ : TP γ) :
             simp [disEval, conEval]
             use ℓ
             simp_all
-            intro f δ δ_in _ def_f
+            intro δ δ_in _
             apply w_Xβ
             right
             aesop
@@ -1161,8 +1154,7 @@ theorem localBoxTruthI γ ψ (ℓ : TP γ) :
               cases em (δ = [])
               · simp_all
               case inr δ_not_empty =>
-                apply w_Xℓ.2.2 _ _ δ_in δ_not_empty
-                simp [Formula.boxes]
+                exact w_Xℓ.2.2 _ δ_in δ_not_empty
           · unfold χ1 T1 φ' at w_χ1
             simp [disEval, conEval, List.mem_filter] at w_χ1
             rcases w_χ1 with ⟨ℓ, w_Xℓ⟩
@@ -1175,8 +1167,7 @@ theorem localBoxTruthI γ ψ (ℓ : TP γ) :
                 cases em (δ = [])
                 · simp_all
                 case inr δ_not_empty =>
-                  apply w_Xℓ.2.2 _ _ δ_in δ_not_empty
-                  simp [Formula.boxes]
+                  exact w_Xℓ.2.2 _ δ_in δ_not_empty
       · -- ρ ⊨ (χ0⋁χ1) [ρ/x]
         simp only [List.mem_singleton, forall_eq]
         intro w_ρ
@@ -1205,8 +1196,7 @@ theorem localBoxTruthI γ ψ (ℓ : TP γ) :
               apply repl_in_F_non_occ_eq
               apply keepFreshF β ℓ x_not_in_β
               exact φ_in_Fβ
-            · intro f δ δ_in_Pβ δ_not_empty def_f
-              subst def_f
+            · intro δ δ_in_Pβ δ_not_empty
               have : repl_in_F x ρ (⌈⌈δ⌉⌉·x) = ⌈⌈δ⌉⌉ρ :=
                 repl_in_boxes_non_occ_eq_pos _ (keepFreshP β ℓ x_not_in_β δ δ_in_Pβ)
               rw [this]; clear this
@@ -1238,8 +1228,7 @@ theorem localBoxTruthI γ ψ (ℓ : TP γ) :
               apply repl_in_F_non_occ_eq
               apply keepFreshF β ℓ x_not_in_β
               exact φ_in_Fβ
-            · intro f δ δ_in_Pβ δ_not_empty def_f
-              subst def_f
+            · intro δ δ_in_Pβ δ_not_empty
               have : repl_in_F x ρ (⌈⌈δ⌉⌉·x) = ⌈⌈δ⌉⌉ρ :=
                 repl_in_boxes_non_occ_eq_pos _ (keepFreshP β ℓ x_not_in_β δ δ_in_Pβ)
               rw [this]; clear this

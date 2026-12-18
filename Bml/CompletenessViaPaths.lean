@@ -83,7 +83,7 @@ def endNodeOf {LR LR_cons} : Path ⟨LR,LR_cons⟩ → ConsTNode
   | interNode _ _ tail => endNodeOf tail
 
 theorem endNodeIsSimple {consLR consLR'} (path : Path consLR) (eq : consLR' = endNodeOf (path)) :
-    Simple consLR'.1 := by
+    Simple consLR'.val := by
   induction path
   all_goals aesop
 
@@ -509,11 +509,11 @@ theorem pathDiamond (path : Path consLR) (α_in : ~(□α) ∈ pathToFinset path
 
 -- given a consistent TNode LR, gives a (consistent) path in aLocalTableauFor LR
 noncomputable def aPathOf (conLR : ConsTNode) : Path conLR := by
-  cases (aLocalTableauFor conLR.1)
+  cases (aLocalTableauFor conLR.val)
   case fromSimple isSimple  => exact endNode isSimple
   case fromRule C lrApp =>
-    choose c c_in c_cons using consistentThenConsistentChild lrApp conLR.2
-    have : lengthOf c < lengthOf conLR.1 := by
+    choose c c_in c_cons using consistentThenConsistentChild lrApp conLR.property
+    have : lengthOf c < lengthOf conLR.val := by
       apply localRuleAppDecreasesLength lrApp c c_in
     exact interNode lrApp c_in (aPathOf ⟨c, c_cons⟩)
 termination_by

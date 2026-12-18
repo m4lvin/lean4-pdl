@@ -343,7 +343,7 @@ theorem oneSidedRule_implies_child_sat_L
   (_def_ruleA : ruleApp =
     (@LocalRuleApp.mk L R C (List.map (fun res => (res, ∅)) _) _ _ rule hC preproof))
   (rule_is_left : rule = LocalRule.oneSidedL orule)
-  : Satisfiable (L ∪ X) → ∃c ∈ C.attach, Satisfiable (c.1.1 ∪ X) :=
+  : Satisfiable (L ∪ X) → ∃c ∈ C.attach, Satisfiable (c.val.1 ∪ X) :=
   by
     intro hyp
     rcases hyp with ⟨W, M, w, satM⟩
@@ -377,7 +377,7 @@ theorem oneSidedRule_implies_child_sat_R
   (_def_ruleA : ruleApp =
     (@LocalRuleApp.mk L R C (List.map (fun res => (∅, res)) _) _ _ rule hC preproof))
   (rule_is_right : rule = LocalRule.oneSidedR orule)
-  : Satisfiable (R ∪ X) → ∃c ∈ C.attach, Satisfiable (c.1.2 ∪ X) :=
+  : Satisfiable (R ∪ X) → ∃c ∈ C.attach, Satisfiable (c.val.2 ∪ X) :=
     by
       intro hyp
       rcases hyp with ⟨W, M, w, satM⟩

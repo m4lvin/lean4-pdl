@@ -119,7 +119,7 @@ lemma Tableau.toUniformViaGame {X} (tab : Tableau .nil X) :
     have unsat := tableauThenNotSat tab .nil
     simp at unsat
     absurd unsat
-    use WS, mg.1
+    use WS, mg.val
     simp
     use Z, Z_in_WS
     intro φ φ_in
